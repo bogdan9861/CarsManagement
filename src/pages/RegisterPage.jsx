@@ -1,12 +1,31 @@
-import React from "react";
-import { Form, Input, Button } from "antd";
+import React, { useState } from "react";
+import { Form, Input, Button, message } from "antd";
 import { UserOutlined, LockOutlined, MailOutlined } from "@ant-design/icons";
 import { motion } from "framer-motion";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { register } from "../network/endpoints/user";
+import { enums } from "../constants";
 
 export default function RegisterPage() {
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
   const onFinish = (values) => {
-    console.log(values);
+    setLoading(true);
+
+    register(values)
+      .then((res) => {
+        localStorage.setItem(enums.TOKEN, res.data.token);
+        navigate("/");
+      })
+      .catch((e) => {
+        console.log(e);
+
+        message.error("Не удалось войти");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   return (
@@ -139,7 +158,13 @@ export default function RegisterPage() {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                 >
-                  <Button type="primary" htmlType="submit" size="large" block>
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    size="large"
+                    block
+                    loading={loading}
+                  >
                     Зарегистрироваться
                   </Button>
                 </motion.div>

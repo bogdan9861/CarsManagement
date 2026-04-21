@@ -1,12 +1,32 @@
-import React from "react";
-import { Form, Input, Button } from "antd";
+import React, { useState } from "react";
+import { Form, Input, Button, message } from "antd";
 import { UserOutlined, LockOutlined } from "@ant-design/icons";
 import { motion } from "framer-motion";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../contexts/AuthContext";
+import { login } from "../network/endpoints/user";
+import { enums } from "../constants";
 
 export default function LoginPage() {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+
   const onFinish = (values) => {
-    console.log(values);
+    setLoading(true);
+
+    login(values)
+      .then((res) => {
+        localStorage.setItem(enums.TOKEN, res.data.token);
+        navigate("/");
+      })
+      .catch((e) => {
+        console.log(e);
+
+        message.error("Не удалось войти");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   return (
@@ -90,7 +110,13 @@ export default function LoginPage() {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                 >
-                  <Button htmlType="submit" type="primary" block size="large">
+                  <Button
+                    htmlType="submit"
+                    type="primary"
+                    block
+                    size="large"
+                    loading={loading}
+                  >
                     Войти
                   </Button>
                 </motion.div>

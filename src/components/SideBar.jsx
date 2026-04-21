@@ -1,24 +1,24 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   CarOutlined,
   FileTextOutlined,
   HomeOutlined,
   MenuFoldOutlined,
+  NotificationOutlined,
+  ProfileOutlined,
   SettingOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router";
+import { current } from "../network/endpoints/user";
 
 const SideBar = () => {
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
-
-  const menu = [
-    {
-      icon: <HomeOutlined />,
-      label: "Dashboard",
-      onClick: () => navigate("/"),
-    },
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [menu, setMenu] = useState([
     {
       icon: <CarOutlined />,
       label: "Автомобили",
@@ -30,12 +30,49 @@ const SideBar = () => {
       onClick: () => navigate("/reports"),
     },
     {
+      icon: <NotificationOutlined />,
+      label: "Уведомления",
+      onClick: () => navigate("/notifications"),
+    },
+    {
       icon: <SettingOutlined />,
       label: "Настройки",
       onClick: () => navigate(""),
       onClick: () => navigate("/settings"),
     },
-  ];
+  ]);
+
+  useEffect(() => {
+    setLoading(true);
+
+    current()
+      .then((res) => {
+        const adminTabs = [
+          {
+            icon: <HomeOutlined />,
+            label: "Dashboard",
+            onClick: () => navigate("/"),
+          },
+          {
+            icon: <UserOutlined />,
+            label: "Водители",
+            onClick: () => navigate("/drivers"),
+          },
+        ];
+
+        if (res.data.role === "ADMIN") {
+          setMenu([...menu, adminTabs]);
+        }
+
+        setUser(res.data);
+      })
+      .catch((e) => {
+        console.log(e);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
   return (
     <motion.div
@@ -60,10 +97,24 @@ const SideBar = () => {
 
         {expanded && (
           <div className="flex items-center gap-3 bg-[#1a1c23] p-3 rounded-xl mb-8">
-            <img src="https://i.pravatar.cc/40" className="rounded-full" />
+            <div
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: "100%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: "rgba(0,0,0,0.2)",
+              }}
+            >
+              {user?.firstName?.[0]}
+            </div>
             <div>
-              <p className="text-sm font-medium">Admin</p>
-              <p className="text-xs text-gray-400">Администратор</p>
+              <p className="text-sm font-medium">{user?.firstName}</p>
+              <p className="text-xs text-gray-400">
+                {user?.role === "ADMIN" ? "Администратор" : "Водитель"}
+              </p>
             </div>
           </div>
         )}
