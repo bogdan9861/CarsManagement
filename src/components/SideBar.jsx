@@ -18,29 +18,7 @@ const SideBar = () => {
   const [expanded, setExpanded] = useState(false);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [menu, setMenu] = useState([
-    {
-      icon: <CarOutlined />,
-      label: "Автомобили",
-      onClick: () => navigate("/cars"),
-    },
-    {
-      icon: <FileTextOutlined />,
-      label: "Отчёты",
-      onClick: () => navigate("/reports"),
-    },
-    {
-      icon: <NotificationOutlined />,
-      label: "Уведомления",
-      onClick: () => navigate("/notifications"),
-    },
-    {
-      icon: <SettingOutlined />,
-      label: "Настройки",
-      onClick: () => navigate(""),
-      onClick: () => navigate("/settings"),
-    },
-  ]);
+  const [menu, setMenu] = useState([]);
 
   useEffect(() => {
     setLoading(true);
@@ -60,8 +38,32 @@ const SideBar = () => {
           },
         ];
 
+        const menu = [
+          {
+            icon: <CarOutlined />,
+            label: "Автомобили",
+            onClick: () => navigate("/cars"),
+          },
+          {
+            icon: <FileTextOutlined />,
+            label: "Отчёты",
+            onClick: () => navigate("/reports"),
+          },
+          {
+            icon: <NotificationOutlined />,
+            label: "Уведомления",
+            onClick: () => navigate("/notifications"),
+          },
+          {
+            icon: <SettingOutlined />,
+            label: "Настройки",
+            onClick: () => navigate(""),
+            onClick: () => navigate("/settings"),
+          },
+        ];
+
         if (res.data.role === "ADMIN") {
-          setMenu([...menu, adminTabs]);
+          setMenu([...adminTabs, ...menu]);
         }
 
         setUser(res.data);

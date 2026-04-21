@@ -16,16 +16,10 @@ import { getDashboard } from "../network/endpoints/dashboard";
 import { useNavigate } from "react-router";
 import { current } from "../network/endpoints/user";
 
-const cars = [
-  { key: "1", brand: "Toyota", model: "Camry", number: "A123BC" },
-  { key: "2", brand: "BMW", model: "X5", number: "B777TT" },
-  { key: "3", brand: "Mercedes", model: "E200", number: "C888OO" },
-];
-
 const columns = [
-  { title: "Марка", dataIndex: "brand" },
-  { title: "Модель", dataIndex: "model" },
+  { title: "Марка", dataIndex: "name" },
   { title: "Номер", dataIndex: "number" },
+  { title: "Год", dataIndex: "year" },
 ];
 
 export default function Dashboard() {
@@ -160,7 +154,7 @@ export default function Dashboard() {
 
           <Table
             columns={columns}
-            dataSource={cars}
+            dataSource={data?.lastAddedCars}
             pagination={false}
             loading={loading}
           />
