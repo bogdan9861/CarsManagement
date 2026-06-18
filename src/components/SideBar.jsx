@@ -64,6 +64,8 @@ const SideBar = () => {
 
         if (res.data.role === "ADMIN") {
           setMenu([...adminTabs, ...menu]);
+        } else {
+          setMenu(menu);
         }
 
         setUser(res.data);
